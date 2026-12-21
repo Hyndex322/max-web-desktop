@@ -43,6 +43,19 @@ MAX для Windows — тонкая оболочка, а не второй бр�
 - Горячие клавиши: `F5`/`Ctrl+R`, `F11`, `Alt+←/→`, `Ctrl+±/0`.
 - При ошибке загрузки показывает понятный экран с кнопкой «Повторить» и ссылкой на журнал.
 
+## Linux (AppImage)
+
+Неофициальный порт для Linux (Python 3 + GTK 3 + WebKit2GTK 4.1) лежит в папке [`linux/`](linux/README.md).
+
+**Скачать AppImage:** [MAX-Web-Desktop-1.0.0-x86_64.AppImage](https://github.com/Hyndex322/max-web-desktop/releases/download/linux-v1.0.0/MAX-Web-Desktop-1.0.0-x86_64.AppImage)
+
+```bash
+chmod +x MAX-Web-Desktop-1.0.0-x86_64.AppImage
+./MAX-Web-Desktop-1.0.0-x86_64.AppImage
+```
+
+Внутри уже есть Python, PyGObject, GTK 3, WebKit2GTK 4.1 и GStreamer-плагины. Нужны только FUSE и включённые непривилегированные user namespaces; поддерживаются дистрибутивы с glibc 2.39+ (Ubuntu 24.04+, Debian 13, Fedora 40+, Arch Linux). Подробности, запуск из исходников и сборка — в [linux/README.md](linux/README.md).
+
 ## Установщик
 
 Один файл `MaxSetup.exe`, ничего дополнительно скачивать не нужно:

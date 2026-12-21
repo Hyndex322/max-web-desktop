@@ -24,3 +24,10 @@ Thumbs.db
 .vs/
 .idea/
 *.user
+
+# Linux-порт: артефакты сборки
+linux/dist/
+
+# Python
+__pycache__/
+*.pyc

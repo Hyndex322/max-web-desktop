@@ -1,0 +1,67 @@
+#!/bin/bash
+# AppRun для MAX Web Desktop AppImage.
+#
+# В release-сборках WebKitGTK ищет вспомогательные процессы (WebKitWebProcess,
+# WebKitNetworkProcess) по жёстко зашитому пути /usr/lib/webkit2gtk-4.1, а не
+# рядом с библиотекой. В AppImage путь /usr/lib принадлежит системе, поэтому
+# AppRun создаёт user+mount namespace и через overlayfs подкладывает туда
+# helper-процессы и GStreamer-плагины из AppDir.
+set -e
+
+APPDIR="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
+RUNTIME="${XDG_RUNTIME_DIR:-/tmp}/max-web-desktop-appimage-$(id -u)"
+mkdir -p "$RUNTIME"
+chmod 700 "$RUNTIME" 2>/dev/null || true
+
+export PATH="$APPDIR/usr/bin:$PATH"
+export GI_TYPELIB_PATH="$APPDIR/usr/lib/girepository-1.0"
+export PYTHONHOME="$APPDIR/usr"
+export PYTHONNOUSERSITE=1
+export PYTHONDONTWRITEBYTECODE=1
+export XDG_DATA_DIRS="$APPDIR/usr/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+export GSETTINGS_SCHEMA_DIR="$APPDIR/usr/share/glib-2.0/schemas"
+export GIO_MODULE_DIR="$APPDIR/usr/lib/gio/modules"
+export GDK_PIXBUF_MODULEDIR="$APPDIR/usr/lib/gdk-pixbuf-2.0/2.10.0/loaders"
+unset GTK_MODULES
+
+# Кэш загрузчиков gdk-pixbuf с реальным путём монтирования AppImage.
+CACHE_TEMPLATE="$APPDIR/usr/share/max-web-desktop/gdk-pixbuf-loaders.cache.in"
+if [ -f "$CACHE_TEMPLATE" ]; then
+    sed "s|@APPDIR@|$APPDIR|g" "$CACHE_TEMPLATE" > "$RUNTIME/gdk-pixbuf-loaders.cache"
+    export GDK_PIXBUF_MODULE_FILE="$RUNTIME/gdk-pixbuf-loaders.cache"
+fi
+
+# Внутри namespace эти каталоги появятся в /usr/lib/max-web-desktop:
+# так их видят и UI-процесс, и sandbox-процесс WebKit (bwrap монтирует /usr/lib).
+export GST_PLUGIN_SYSTEM_PATH_1_0="/usr/lib/max-web-desktop/gstreamer-1.0"
+export GST_PLUGIN_SCANNER="/usr/lib/max-web-desktop/gstreamer-1.0/gst-plugin-scanner"
+export GST_REGISTRY="$RUNTIME/gstreamer-registry.bin"
+
+if ! command -v unshare >/dev/null 2>&1; then
+    echo "MAX Web Desktop: не найдена утилита unshare (пакет util-linux)." >&2
+    exit 1
+fi
+if ! unshare -rm true 2>/dev/null; then
+    echo "MAX Web Desktop: в системе запрещены непривилегированные user namespaces." >&2
+    echo "Нужны для запуска WebKitGTK в AppImage. Включите kernel.unprivileged_userns_clone=1" >&2
+    echo "или установите webkit2gtk-4.1 и запустите main.py напрямую." >&2
+    exit 1
+fi
+
+OVL="$RUNTIME/overlay"
+rm -rf "$OVL"
+mkdir -p "$OVL/up/lib" "$OVL/work" "$OVL/mnt"
+cp -a "$APPDIR/usr/lib/webkit2gtk-4.1" "$OVL/up/lib/webkit2gtk-4.1"
+mkdir -p "$OVL/up/lib/max-web-desktop"
+cp -a "$APPDIR/usr/lib/gstreamer-1.0" "$OVL/up/lib/max-web-desktop/gstreamer-1.0"
+
+# LD_LIBRARY_PATH выставляем только внутри namespace и только для python:
+# если выставить его для системного bash, тот подхватит чужие библиотеки.
+export OVL APPDIR
+exec unshare -rm env -u LD_LIBRARY_PATH OVL="$OVL" MAX_APPDIR="$APPDIR" bash -c '
+    mount --make-rprivate / 2>/dev/null || true
+    mount -t overlay overlay -o "lowerdir=/usr,upperdir=$OVL/up,workdir=$OVL/work" "$OVL/mnt"
+    mount --bind "$OVL/mnt" /usr
+    export LD_LIBRARY_PATH="$MAX_APPDIR/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    exec "$@"
+' bash "$APPDIR/usr/bin/python3" "$APPDIR/usr/share/max-web-desktop/main.py" "$@"
