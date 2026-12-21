@@ -56,6 +56,8 @@ chmod +x MAX-Web-Desktop-1.0.0-x86_64.AppImage
 
 Внутри уже есть Python, PyGObject, GTK 3, WebKit2GTK 4.1 и GStreamer-плагины. Нужны только FUSE и включённые непривилегированные user namespaces; поддерживаются дистрибутивы с glibc 2.39+ (Ubuntu 24.04+, Debian 13, Fedora 40+, Arch Linux). Подробности, запуск из исходников и сборка — в [linux/README.md](linux/README.md).
 
+Проверено на Arch Linux (CachyOS, ядро 7.3.9-1-cachyos, x86_64), Xfce 4 / Xfwm4, AMD Ryzen 5 3600, AMD Radeon RX 6500 XT (Navi 24), 16 ГБ ОЗУ: запуск AppImage, загрузка страницы входа web.max.ru, создание профиля и ярлыка, повторный запуск (один экземпляр), автотесты 14/14.
+
 ## Установщик
 
 Один файл `MaxSetup.exe`, ничего дополнительно скачивать не нужно:
@@ -85,7 +87,7 @@ chmod +x MAX-Web-Desktop-1.0.0-x86_64.AppImage
 - для удаления сохранённого входа нужно явно поставить флажок «Удалить также сохранённый профиль WebView2»;
 - выбранный вариант профиля передаётся и при повторном запуске удаления с правами администратора.
 
-## Системные требования
+## Системные требования (Windows)
 
 - Windows 10 или Windows 11.
 - .NET Framework 4.8 — входит в состав Windows 10/11.
@@ -101,6 +103,23 @@ chmod +x MAX-Web-Desktop-1.0.0-x86_64.AppImage
 | ARM64 | компоненты включены; отдельная приёмка не проводилась |
 
 Сборка содержит загрузчики WebView2 для x86, x64 и ARM64. Для x86 и ARM64 нужна отдельная проверка на соответствующей системе.
+
+## Системные требования (Linux)
+
+- x86_64, glibc 2.39+ (Ubuntu 24.04+, Debian 13, Fedora 40+, Arch Linux и производные).
+- FUSE для монтирования AppImage.
+- Включённые непривилегированные user namespaces (стандартно в Ubuntu, Fedora, Arch и др.).
+- Интернет для входа.
+
+Проверено на Arch Linux (CachyOS, ядро 7.3.9-1-cachyos, x86_64), Xfce 4 / Xfwm4, AMD Ryzen 5 3600, AMD Radeon RX 6500 XT (Navi 24), 16 ГБ ОЗУ:
+
+- запуск AppImage и загрузка страницы входа `web.max.ru`;
+- создание профиля `~/.local/share/max-web-desktop/webview2-data`;
+- создание ярлыка `~/.local/share/applications/max-web-desktop.desktop` с командой запуска на `.AppImage`;
+- повторный запуск активирует открытое окно (один экземпляр);
+- автотесты `python3 -m unittest discover -s tests -v` — 14 тестов, все прошли.
+
+Другие дистрибутивы и архитектуры отдельно не проверялись. Вход в аккаунт, звонки и медиа требуют отдельной ручной проверки.
 
 ## Установка
 

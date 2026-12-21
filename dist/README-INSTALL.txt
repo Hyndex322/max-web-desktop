@@ -4,6 +4,9 @@ MAX для Windows (web.max.ru) — установщик
 Файл установщика: MaxSetup.exe
 Версия: 1.0.2
 
+Версия для Linux (AppImage): MAX-Web-Desktop-1.0.0-x86_64.AppImage,
+см. раздел «LINUX (APPIMAGE)» в конце файла.
+
 Неофициальное приложение для сайта web.max.ru.
 Проект не связан с MAX/VK; название и логотип принадлежат правообладателям.
 
@@ -32,8 +35,8 @@ Microsoft Edge WebView2. Для этого нужен интернет. Встр
 Посторонние файлы в папке установки сохраняются. При ошибке замены
 установщик восстанавливает предыдущую версию.
 
-СИСТЕМНЫЕ ТРЕБОВАНИЯ
---------------------
+СИСТЕМНЫЕ ТРЕБОВАНИЯ (WINDOWS)
+------------------------------
 - Windows 10 или Windows 11.
 - .NET Framework 4.8 (входит в состав Windows 10/11).
 - Microsoft Edge WebView2 Runtime (устанавливается автоматически).
@@ -90,3 +93,44 @@ Microsoft Edge WebView2. Установщик занимает около 2,7 М
 
 Версия 1.0.2 является тестовой до замены самоподписанного сертификата на
 сертификат доверенного ЦС и закрытия ручных сценариев из протокола.
+
+LINUX (APPIMAGE)
+----------------
+Файл: MAX-Web-Desktop-1.0.0-x86_64.AppImage
+Версия: 1.0.0
+
+Неофициальный порт для Linux (Python 3 + GTK 3 + WebKit2GTK 4.1).
+Внутри AppImage уже есть Python, PyGObject, GTK 3, WebKit2GTK 4.1,
+GStreamer-плагины и иконки.
+
+КАК ЗАПУСТИТЬ
+1. Скачайте MAX-Web-Desktop-1.0.0-x86_64.AppImage.
+2. Выполните:
+   chmod +x MAX-Web-Desktop-1.0.0-x86_64.AppImage
+   ./MAX-Web-Desktop-1.0.0-x86_64.AppImage
+3. При первом запуске создаётся ярлык
+   ~/.local/share/applications/max-web-desktop.desktop с командой запуска,
+   указывающей на .AppImage, и устанавливается иконка.
+
+СИСТЕМНЫЕ ТРЕБОВАНИЯ (LINUX)
+----------------------------
+- x86_64, glibc 2.39+ (Ubuntu 24.04+, Debian 13, Fedora 40+, Arch Linux
+  и производные).
+- FUSE для монтирования AppImage.
+- Включённые непривилегированные user namespaces (стандартно в Ubuntu,
+  Fedora, Arch и др.).
+- Интернет для входа в аккаунт MAX.
+
+ПРОВЕРЕНО НА LINUX
+------------------
+Arch Linux (CachyOS, ядро 7.3.9-1-cachyos, x86_64), Xfce 4 / Xfwm4,
+AMD Ryzen 5 3600, AMD Radeon RX 6500 XT (Navi 24), 16 ГБ ОЗУ:
+- запуск AppImage и загрузка страницы входа web.max.ru;
+- создание профиля ~/.local/share/max-web-desktop/webview2-data;
+- создание ярлыка ~/.local/share/applications/max-web-desktop.desktop
+  с командой запуска, указывающей на .AppImage;
+- повторный запуск не создаёт второй экземпляр, а активирует открытое окно;
+- автотесты: python3 -m unittest discover -s tests -v (14 тестов, все прошли).
+
+Другие дистрибутивы и архитектуры отдельно не проверялись. Вход в аккаунт,
+звонки и медиа требуют отдельной ручной проверки.

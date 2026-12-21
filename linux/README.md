@@ -70,6 +70,21 @@ python3 main.py
 - Экран ошибки загрузки с кнопкой «Повторить» и кнопкой открытия журнала
   (`~/.local/share/max-web-desktop/logs/app.log`).
 
+## Проверено
+
+Arch Linux (CachyOS, ядро 7.3.9-1-cachyos, x86_64), Xfce 4 / Xfwm4,
+AMD Ryzen 5 3600, AMD Radeon RX 6500 XT (Navi 24), 16 ГБ ОЗУ:
+
+- запуск AppImage и загрузка страницы входа `web.max.ru`;
+- создание профиля `~/.local/share/max-web-desktop/webview2-data`;
+- создание ярлыка `~/.local/share/applications/max-web-desktop.desktop`
+  с командой запуска, указывающей на `.AppImage`;
+- повторный запуск активирует уже открытое окно (один экземпляр);
+- автотесты `python3 -m unittest discover -s tests -v` — 14 тестов, все прошли.
+
+Другие дистрибутивы и архитектуры отдельно не проверялись. Вход в аккаунт,
+звонки и медиа требуют отдельной ручной проверки.
+
 ## Тесты
 
 ```bash
